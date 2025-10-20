@@ -1,18 +1,28 @@
 # Python
 __pycache__/
 *.py[cod]
-# *.sqlite3
-
-# Virtual env
+*.pyo
+*.pyd
+*.so
+# Virtual environments
 .venv/
-
+venv/
+ENV/
+env/
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+eggs/
+*.egg-info/
+.installed.cfg
 # Django
+db.sqlite3
 staticfiles/
 media/
-
-# OS
+# IDEs and editors
+.vscode/
+.idea/
+# OS files
 .DS_Store
-
-# Environment
-.env
-.env.*
+Thumbs.db

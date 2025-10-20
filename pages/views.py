@@ -3,6 +3,7 @@ from django.http import HttpResponseBadRequest
 from django.contrib import messages
 from pages.forms import PostForm
 from pages.models import Post
+from pages.forms import CommentForm
 
 # Create your views here.
 def home(request):
@@ -48,9 +49,28 @@ def post_create(request):
     return render(request, 'post_form.html', {'form': form})
 
 def post_view(request, pk):
-    # post = get_object_or_404(Post, pk=pk)
-    post = Post.objects.get(pk=pk)
-    return render(request, 'post_view.html', {'post': post})
+    post = get_object_or_404(Post, pk=pk)
+    comments = post.comments.all()
+    new_comment = None
+
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            new_comment = form.save(commit=False)
+            new_comment.post = post
+            new_comment.save()
+            messages.success(request, "Comment added successfully!")
+            return redirect('post_view', pk=pk)
+    else:
+        form = CommentForm()
+
+    return render(request, 'post_view.html', {
+        'post': post,
+        'comments': comments,
+        'form': form,
+        'new_comment': new_comment
+    })
+
 
 def post_update(request, pk):
     post = get_object_or_404(Post, pk=pk)
@@ -73,3 +93,6 @@ def post_delete(request, pk):
         messages.success(request, f"Post `{post.title}` was deleted")
         return redirect('post_list')
     return render(request, 'post_confirm_delete.html', {'post': post})
+
+def csrf_failure(request, reason=""):
+    return render(request, "403_csrf.html", {"reason": reason}, status=403)
